@@ -10,9 +10,9 @@ from fastapi import FastAPI, UploadFile, File, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
-APP = FastAPI(title="FaceFusion CPU Engine", version="1.0.0")
+app = FastAPI(title="FaceFusion CPU Engine", version="1.0.0")
 
-APP.add_middleware(
+app.add_middleware(
     CORSMiddleware,
     allow_origins=["https://facefusion-studio.onrender.com"],
     allow_credentials=False,
@@ -97,7 +97,7 @@ def worker():
 threading.Thread(target=worker, daemon=True).start()
 
 
-@APP.get("/health")
+@app.get("/health")
 def health():
     return {
         "status": "online",
@@ -107,7 +107,7 @@ def health():
     }
 
 
-@APP.post("/process")
+@app.post("/process")
 async def process(
     source: UploadFile = File(...),
     target: UploadFile = File(...),
@@ -154,7 +154,7 @@ async def process(
     return {"job_id": job_id, "status": "queued"}
 
 
-@APP.get("/jobs/{job_id}")
+@app.get("/jobs/{job_id}")
 def job_status(job_id: str, x_api_key: str = Header(default="")):
     check_key(x_api_key)
     with lock:
@@ -168,7 +168,7 @@ def job_status(job_id: str, x_api_key: str = Header(default="")):
         }
 
 
-@APP.get("/jobs/{job_id}/result")
+@app.get("/jobs/{job_id}/result")
 def result(job_id: str, x_api_key: str = Header(default="")):
     check_key(x_api_key)
     with lock:
@@ -182,6 +182,6 @@ def result(job_id: str, x_api_key: str = Header(default="")):
     return FileResponse(output, filename=output.name)
 
 
-@APP.get("/")
+@app.get("/")
 def root():
     return {"service": "FaceFusion CPU Engine", "docs": "/docs"}
