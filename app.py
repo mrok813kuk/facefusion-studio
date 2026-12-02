@@ -182,7 +182,7 @@ async function pollJob(id){
   try{
    const r=await fetch('/job-status/'+id);
    const d=await r.json();
-   status.textContent='Processing status: '+d.status;
+   status.textContent='Backend response: '+JSON.stringify(d);
    if(d.status==='completed'){
     document.getElementById('output').innerHTML='<a href="/job-result/'+id+'" style="color:#a99aff">Download processed result</a>';
     b.disabled=false; return;
